@@ -1,0 +1,15 @@
+pluginManagement {
+    repositories {
+        maven { url = uri('https://maven.fabricmc.net/') }
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'filascope'
+
+// Develop against a FilaMCUI source checkout with -PfilaMcUiCheckout=../filamcui.
+// Without it, the build uses the released FilaMCUI version from gradle.properties.
+def checkout = providers.gradleProperty('filaMcUiCheckout')
+if (checkout.isPresent() && !providers.gradleProperty('filaMcUiRepository').isPresent()) {
+    includeBuild(checkout.get())
+}

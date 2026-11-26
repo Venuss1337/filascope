@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "filascope",
+  "version": "${version}",
+  "name": "FilaScope",
+  "description": "A lightweight client-side performance profiler with a native glass interface.",
+  "authors": [
+    "Wiktor Fila"
+  ],
+  "contact": {
+    "homepage": "https://github.com/Venuss1337/filascope",
+    "sources": "https://github.com/Venuss1337/filascope",
+    "issues": "https://github.com/Venuss1337/filascope/issues"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.wiktorfila.filascope.client.FilaScopeClient"
+    ]
+  },
+  "mixins": [
+    "filascope.mixins.json"
+  ],
+  "depends": {
+    "minecraft": "${minecraft_version}",
+    "java": ">=25",
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": ">=${fabric_api_version}",
+    "filamcui": ">=${filamcui_version}"
+  }
+}

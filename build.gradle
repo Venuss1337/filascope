@@ -1,0 +1,134 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+group = 'dev.wiktorfila'
+version = mod_version
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+}
+
+repositories {
+    def repository = providers.gradleProperty('filaMcUiRepository').orNull
+    if (repository != null) {
+        // A local Maven repository, for testing an unreleased FilaMCUI build.
+        maven {
+            url = uri(repository)
+            content { includeModule('dev.wiktorfila', 'filamcui') }
+        }
+    } else {
+        // FilaMCUI release JARs, downloaded from its GitHub releases.
+        ivy {
+            name = 'FilaMCUI releases'
+            url = uri('https://github.com/Venuss1337/filamcui/releases/download/')
+            patternLayout { artifact 'v[revision]/[module]-[revision](-[classifier]).[ext]' }
+            metadataSources { artifact() }
+            content { includeModule('dev.wiktorfila', 'filamcui') }
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    implementation "dev.wiktorfila:filamcui:${filamcui_version}"
+    // Nest FilaMCUI in the FilaScope JAR so players install a single file.
+    include "dev.wiktorfila:filamcui:${filamcui_version}"
+
+    testImplementation platform("org.junit:junit-bom:${junit_version}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+processResources {
+    def metadata = [
+        version: project.version.toString(),
+        minecraft_version: minecraft_version,
+        loader_version: loader_version,
+        fabric_api_version: fabric_api_version,
+        filamcui_version: filamcui_version
+    ]
+    inputs.properties(metadata)
+
+    filesMatching('fabric.mod.json') {
+        expand(metadata)
+    }
+}
+
+jar {
+    from('LICENSE')
+}
+
+sourceSets {
+    dev {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
+loom {
+    mods {
+        filascope { sourceSet sourceSets.main }
+        filascope_dev { sourceSet sourceSets.dev }
+    }
+    runs {
+        profilingTest {
+            inherit client
+            source sourceSets.dev
+            runDir 'run/profiling-test'
+            vmArg '-Dfabric.client.gametest=true'
+        }
+        gameplayBenchmark {
+            inherit client
+            source sourceSets.dev
+            runDir 'run/gameplay-benchmark'
+            programArgs '--quickPlaySingleplayer', 'benchmark'
+            vmArg '-Dfilascope.gameplayBenchmark=true'
+        }
+        interfaceBenchmark {
+            inherit client
+            source sourceSets.dev
+            runDir 'run/interface-benchmark'
+            programArgs '--quickPlaySingleplayer', 'benchmark', '--width', '1920', '--height', '1080'
+            vmArg '-Dfilascope.interfaceBenchmark=true'
+        }
+        gameplayBaseline {
+            inherit client
+            source sourceSets.dev
+            runDir 'run/gameplay-baseline'
+            programArgs '--quickPlaySingleplayer', 'benchmark'
+            vmArgs '-Dfilascope.gameplayBenchmark=true', '-Dfabric.debug.disableModIds=filascope', '-Dfilascope.baseline=true'
+        }
+        finalValidation {
+            inherit profilingTest
+            runDir 'run/profiling-final'
+            vmArgs '-Dfabric.client.gametest=true', '-Dfilascope.finalValidation=true',
+                "-Dfabric.addMods=${layout.buildDirectory.file('validation/attribution-fixture.jar').get().asFile}"
+        }
+        interfaceTest {
+            inherit profilingTest
+            runDir 'run/interface-test'
+            vmArgs '-Dfabric.client.gametest=true', '-Dfilascope.interfaceTest=true'
+            def backend = providers.gradleProperty('graphicsBackend').orNull
+            if (backend != null) programArgs '--graphicsBackend', backend
+        }
+        profilingSodium {
+            inherit profilingTest
+            runDir 'run/profiling-sodium'
+            vmArg '-Dfabric.client.gametest=true'
+        }
+    }
+}
+
+check.dependsOn tasks.named('devClasses')

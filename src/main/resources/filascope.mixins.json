@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "package": "dev.wiktorfila.filascope.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "MinecraftMixin",
+    "GameRendererMixin",
+    "GuiRendererMixin",
+    "GuiMixin",
+    "ParticlesRenderStateMixin",
+    "LevelRendererMixin",
+    "SectionRenderDispatcherMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

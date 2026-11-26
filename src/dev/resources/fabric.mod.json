@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "filascope_dev",
+  "version": "1.0.0",
+  "name": "FilaScope Development Checks",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.wiktorfila.filascope.dev.GameplayBenchmark", "dev.wiktorfila.filascope.dev.InterfaceBenchmark"],
+    "fabric-client-gametest": ["dev.wiktorfila.filascope.dev.ProfilingTest"]
+  },
+  "mixins": ["filascope-dev.mixins.json"]
+}
